@@ -7,6 +7,12 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AuthAudio from '@/components/AuthAudio';
 
+function shortName(value: string) {
+  const raw = String(value || 'O‘quvchi').split('@')[0].trim();
+  if (!raw || raw.toLowerCase().includes('o‘quvchi')) return 'O‘quvchi';
+  return raw.length > 18 ? raw.slice(0, 16) + '…' : raw;
+}
+
 export default function CommunityPage() {
   const { t, me, booting, lang } = useApp();
   const [items, setItems] = useState<any[]>([]);
@@ -71,12 +77,22 @@ export default function CommunityPage() {
                   {!loading && items.length === 0 && <p className="priv">{t('community.empty')}</p>}
                   {items.map((item) => (
                     <article className="audio-community-item" key={item.id}>
-                      <b>{item.title}</b><small>{item.author}</small>
+                      <div className="community-audio-heading">
+                        <div><span className="community-eyebrow">O‘QUVCHI AUDIOSI</span><h3>{item.title}</h3></div>
+                        <span className="community-author">{shortName(item.author)}</span>
+                      </div>
                       <AuthAudio id={item.id} />
                       <div className="audio-comment-list">
-                        {(item.comments || []).map((c: any, i: number) => <p key={i}><b>{c.author}:</b> {c.text}</p>)}
+                        {(item.comments || []).map((c: any, i: number) => {
+                          const name = shortName(c.author);
+                          const initials = name.slice(0, 2).toUpperCase();
+                          return <div className="audio-comment" key={c.created || i}>
+                            <span className="comment-avatar" aria-hidden="true">{initials}</span>
+                            <div className="comment-content"><div className="comment-meta"><b>{name}</b><time dateTime={new Date(c.created || Date.now()).toISOString()}>{c.created ? new Date(c.created).toLocaleString(lang === 'uz' ? 'uz-UZ' : lang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Hozirgina'}</time></div><p>{c.text}</p></div>
+                          </div>;
+                        })}
                       </div>
-                      <div className="row">
+                      <div className="community-comment-form">
                         <input
                           aria-label={t('audio.writeComment')}
                           maxLength={500}
@@ -85,7 +101,7 @@ export default function CommunityPage() {
                           onKeyDown={(e) => e.key === 'Enter' && void postComment(item.id)}
                           placeholder={t('audio.writeComment')}
                         />
-                        <button className="btn ghost" type="button" onClick={() => void postComment(item.id)}>{t('audio.comment')}</button>
+                        <button className="community-submit" type="button" onClick={() => void postComment(item.id)}>{t('audio.comment')} <span aria-hidden="true">→</span></button>
                         {item.canDelete && <button className="btn ghost danger" type="button" onClick={() => void remove(item.id)}>{t('audio.delete')}</button>}
                       </div>
                     </article>

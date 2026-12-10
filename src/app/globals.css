@@ -1663,3 +1663,67 @@ h1 {
 .pwhint { color: var(--bad, #d33); font-weight: 600 }
 .linkbtn { background: none; border: 0; padding: 6px 0; margin-top: 8px; color: var(--accent, #6c5ce7); font: 600 14px var(--body); cursor: pointer; text-decoration: underline }
 .okmsg { color: var(--calm); font-size: 14px; margin-top: 8px }
+
+
+/* O'quvchilar audiosi — accessible purple community refresh */
+#community .card {
+  background: linear-gradient(145deg, #17112f 0%, #211544 58%, #191333 100%);
+  border: 1px solid rgba(173, 148, 255, .22);
+  color: #f7f4ff;
+  box-shadow: 0 22px 60px rgba(12, 7, 30, .24);
+}
+#community .card h2 { color: #fff; letter-spacing: -.035em; }
+#community .card .lead { color: #d1c9ed; }
+#community .public-audio-wall {
+  display: grid; gap: 14px; padding: 0; border: 0; background: transparent;
+}
+#community .audio-community-item {
+  min-width: 0; padding: 20px; gap: 16px; border: 1px solid rgba(190, 169, 255, .2);
+  border-radius: 20px; background: rgba(255,255,255,.055);
+  box-shadow: 0 12px 30px rgba(8, 4, 24, .16);
+}
+.community-audio-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.community-audio-heading h3 { margin:4px 0 0; color:#fff; font-size:clamp(17px,2.4vw,21px); overflow-wrap:anywhere; }
+.community-eyebrow { color:#bba8ff; font-size:10px; font-weight:800; letter-spacing:.14em; }
+.community-author { flex:0 0 auto; max-width:42%; overflow:hidden; text-overflow:ellipsis; padding:7px 11px; border-radius:999px; color:#e8e0ff; background:rgba(155,124,255,.16); font-size:12px; font-weight:700; }
+.speak-audio-player { padding:15px; border:1px solid rgba(187,164,255,.2); border-radius:16px; background:#120d27; color:#f8f6ff; }
+.speak-audio-player audio { display:none; }
+.speak-player-main { display:flex; align-items:center; gap:13px; }
+.speak-play-button { flex:0 0 48px; width:48px; height:48px; border:0; border-radius:15px; color:#fff; background:linear-gradient(135deg,#a78bfa,#7654e8); box-shadow:0 8px 22px rgba(132,95,239,.32); font-size:19px; font-weight:900; cursor:pointer; }
+.speak-play-button:disabled { opacity:.5; cursor:wait; }
+.speak-track-area { flex:1; min-width:0; }
+.speak-progress { display:block; width:100%; accent-color:#a78bfa; cursor:pointer; }
+.speak-time-row { display:flex; justify-content:space-between; color:#c4badf; font-size:11px; font-variant-numeric:tabular-nums; }
+.speak-player-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0 0 61px; }
+.speak-player-tools button,.speak-player-tools select { min-height:34px; padding:6px 10px; border:1px solid #514274; border-radius:9px; color:#f5f0ff; background:#21183b; font-size:12px; font-weight:700; cursor:pointer; }
+.speak-player-tools button:disabled { opacity:.45; cursor:not-allowed; }
+.speak-player-tools label { display:flex; align-items:center; gap:7px; margin-left:auto; color:#cfc5e9; font-size:12px; }
+.audio-comment-list { display:grid; gap:12px; }
+.audio-comment { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.comment-avatar { display:grid; flex:0 0 34px; width:34px; height:34px; place-items:center; border-radius:12px; color:#f7f2ff; background:linear-gradient(135deg,#7654c9,#a17cf3); font-size:11px; font-weight:900; }
+.comment-content { flex:1; min-width:0; }
+.comment-meta { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+.comment-meta b { color:#f5f0ff; font-size:12px; }
+.comment-meta time { color:#b9adcf; font-size:11px; }
+.audio-comment .comment-content p { margin:4px 0 0; color:#e1d9f1; font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
+.community-comment-form { display:flex; gap:9px; align-items:stretch; flex-wrap:wrap; padding-top:13px; border-top:1px solid rgba(190,169,255,.15); }
+#community .community-comment-form input { flex:1 1 220px; min-width:0; padding:12px 14px; border:1px solid #5b4b7e; border-radius:12px; color:#fff; background:#120d27; outline:none; }
+#community .community-comment-form input::placeholder { color:#a99cbe; }
+#community .community-comment-form input:focus { border-color:#b29aff; box-shadow:0 0 0 3px rgba(178,154,255,.15); }
+.community-submit { display:inline-flex; justify-content:center; align-items:center; gap:10px; min-height:44px; padding:10px 17px; border:0; border-radius:12px; color:#fff; background:linear-gradient(135deg,#9a7af4,#7049db); box-shadow:0 8px 20px rgba(112,73,219,.28); font-weight:800; cursor:pointer; }
+.community-submit:hover { filter:brightness(1.12); transform:translateY(-1px); }
+.audio-load-error { color:#ffd0d8; font-size:13px; }
+#community .priv { color:#d8cfee; }
+@media (max-width:600px) {
+  #community .card { padding:18px 14px; }
+  #community .public-audio-wall { margin-top:14px; }
+  #community .audio-community-item { padding:15px 12px; border-radius:16px; }
+  .community-audio-heading { align-items:flex-start; flex-direction:column; }
+  .community-author { max-width:100%; }
+  .speak-audio-player { padding:12px; }
+  .speak-play-button { flex-basis:43px; width:43px; height:43px; }
+  .speak-player-tools { margin-left:0; }
+  .speak-player-tools label { margin-left:auto; }
+  .community-comment-form { flex-direction:column; }
+  #community .community-comment-form input,.community-submit { width:100%; }
+}

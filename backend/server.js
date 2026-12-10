@@ -573,7 +573,8 @@ app.post('/api/audios/:id/comments', auth, async (req,res) => {
   if (!item || item.visibility !== 'public') return res.status(404).json({error:'not_found'});
   const comment = String(req.body?.text || '').trim();
   if (!comment || comment.length > 500) return res.status(400).json({error:'comment'});
-  await audioDb.addComment(item.id, {author:'SpeakUp o‘quvchisi',text:comment,created:Date.now()});
+  const displayName = String(req.u.email || 'oquvchi').split('@')[0].slice(0, 18) || 'oquvchi';
+  await audioDb.addComment(item.id, {author:displayName,text:comment,created:Date.now()});
   res.json({ok:true});
 });
 
