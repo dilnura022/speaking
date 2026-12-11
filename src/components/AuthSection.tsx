@@ -17,6 +17,7 @@ export default function AuthSection() {
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
   const [cool, setCool] = useState(0);
+  const [showPw, setShowPw] = useState(false);
   const L = mode === 'login';
 
   // "Kodni qayta yuborish" uchun 60 soniyalik kutish
@@ -26,7 +27,7 @@ export default function AuthSection() {
     return () => clearTimeout(id);
   }, [cool]);
 
-  const show = (v: View) => { setView(v); setErr(''); setInfo(''); setCode(''); setPw(''); };
+  const show = (v: View) => { setShowPw(false); setView(v); setErr(''); setInfo(''); setCode(''); setPw(''); };
   const fail = (e: unknown) => setErr('er.' + ((e as ApiError)?.error || 'x'));
   const finish = (j: AuthReply) => {
     if (!j.token || !j.user) return;
@@ -81,6 +82,12 @@ export default function AuthSection() {
     <input id="cd" inputMode="numeric" pattern="[0-9]*" required maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
   </>;
 
+  const eyeBtn = <button type="button" className="pw-eye" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? 'Parolni yashirish' : 'Parolni ko‘rsatish'} aria-pressed={showPw} tabIndex={-1}>
+    {showPw
+      ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>}
+  </button>;
+
   return <section id="auth" style={{ paddingTop: 20 }}><div className="wrap"><div className="card" style={{ maxWidth: 480 }}>
     {view === 'main' && <>
       <div className="row" role="tablist">
@@ -93,7 +100,7 @@ export default function AuthSection() {
         <label className="lab" htmlFor="em">{t('au.em')}</label>
         <input id="em" type="email" required maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <label className={hintClass(!L)} htmlFor="pw">{pwLabel(!L)}</label>
-        <input id="pw" type="password" required minLength={L ? undefined : 6} maxLength={100} autoComplete={L ? 'current-password' : 'new-password'} value={pw} onChange={(e) => setPw(e.target.value)} />
+        <div className="pw-wrap"><input id="pw" type={showPw ? 'text' : 'password'} required minLength={L ? undefined : 6} maxLength={100} autoComplete={L ? 'current-password' : 'new-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{eyeBtn}</div>
         {L && <div><button type="button" className="linkbtn" onClick={() => show('forgot')}>{t('fp.link')}</button></div>}
         {msg}
         <button className="btn" disabled={busy} style={{ marginTop: 14 }}>{busy ? '…' : t(L ? 'au.login' : 'au.reg')}</button>
@@ -117,7 +124,7 @@ export default function AuthSection() {
       <form onSubmit={(e) => { e.preventDefault(); void doReset(); }}>
         {codeInput}
         <label className={hintClass(true)} htmlFor="np">{pw.length < 6 ? t('au.pw') : t('fp.newpw')}</label>
-        <input id="np" type="password" required minLength={6} maxLength={100} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        <div className="pw-wrap"><input id="np" type={showPw ? 'text' : 'password'} required minLength={6} maxLength={100} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />{eyeBtn}</div>
         {msg}
         <button className="btn" disabled={busy} style={{ marginTop: 14 }}>{busy ? '…' : t('fp.go')}</button>
       </form>

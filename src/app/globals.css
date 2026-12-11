@@ -1955,3 +1955,35 @@ h1 {
     width: 100%;
   }
 }
+
+
+/* ===== Community: kichik audio cardlar + izohlar modali ===== */
+.audio-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+#community .audio-mini-card { padding: 12px; gap: 10px; border-radius: 16px; align-content: start; }
+.audio-mini-card .community-audio-heading { align-items: flex-start; }
+.audio-mini-card .community-audio-heading h3 { font-size: 15px; margin-top: 2px; }
+.audio-mini-card .community-author { padding: 4px 9px; font-size: 11px; white-space: nowrap; }
+.audio-mini-card .speak-audio-player { padding: 9px; border-radius: 12px; }
+.audio-mini-card .speak-player-main { gap: 10px; }
+.audio-mini-card .speak-play-button { flex-basis: 38px; width: 38px; height: 38px; border-radius: 11px; font-size: 15px; }
+.audio-mini-card .speak-player-tools { display: none; }
+.mini-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mini-card-actions .btn { padding: 6px 12px; font-size: 12px; }
+.mini-comments-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 12px var(--body); cursor: pointer; }
+.mini-comments-btn:hover { border-color: var(--accent); color: var(--accent); }
+.mini-count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--soft); color: var(--accent); text-align: center; font-size: 11px; }
+
+.comment-modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 12, 30, .55); backdrop-filter: blur(3px); }
+.comment-modal { display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: min(640px, 88vh); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); overflow: hidden; }
+.comment-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.comment-modal-head h3 { margin: 4px 0 0; font-size: 17px; overflow-wrap: anywhere; }
+.comment-modal-close { flex: 0 0 auto; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 14px; cursor: pointer; }
+.comment-modal-body { display: grid; gap: 14px; align-content: start; flex: 1; min-height: 80px; padding: 14px 18px; overflow-y: auto; }
+.comment-modal-form { display: flex; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+.comment-modal-form input { flex: 1; min-width: 0; }
+
+/* ===== Parolni ko'rsatish tugmasi ===== */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 46px; }
+.pw-eye { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+.pw-eye:hover { color: var(--accent); background: var(--soft); }
