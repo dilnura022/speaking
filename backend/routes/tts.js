@@ -48,8 +48,8 @@ export async function synthesize(text, lang) {
   const hit = cache.get(key);
   if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
   const order = [];
-  if (process.env.AISHA_API_KEY && process.env.TTS_PROVIDER !== 'edge') order.push(['Aisha', aisha]);
-  if (process.env.TTS_PROVIDER !== 'aisha' || !process.env.AISHA_API_KEY) order.push(['Edge', edgeTts]);
+if (process.env.AISHA_API_KEY) order.push(['Aisha', aisha]);
+order.push(['Edge', edgeTts]);
   let lastError;
   for (const [name, run] of order) {
     try {

@@ -629,27 +629,38 @@ const AI_PROVIDERS = [
     name: 'Gemini',
     on: () => !!process.env.GEMINI_API_KEY,
     async run(system, messages, maxTokens) {
-      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-      const generationConfig = { maxOutputTokens: maxTokens, temperature: 0.7 };
-      // 2.5 Flash "o'ylash" tokenlari javobni qirqib yubormasligi uchun o'chiriladi
-      if (/flash/i.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      const data = await postJson(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        { 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        {
+      const model = String(process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite')
+        .trim()
+        .replace(/^["']|["']$/g, '')
+        .replace(/^GEMINI_MODEL\s*=\s*/, '')
+        .replace(/^models\//, '');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const headers = { 'x-goog-api-key': process.env.GEMINI_API_KEY };
+      const contents = messages.map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }]
+      }));
+      const read = d => d.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+
+      let data;
+      try {
+        data = await postJson(url, headers, {
           systemInstruction: { parts: [{ text: system }] },
-          contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-          generationConfig
-        },
-        'Gemini'
-      );
-      const out = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+          contents,
+          generationConfig: { maxOutputTokens: Math.max(maxTokens, 800) }
+        }, 'Gemini');
+      } catch (e) {
+        console.error('[AI] 1-urinish xato, soddalashtirilgan so\'rov:', e.message);
+        const simple = contents.map(c => ({ ...c, parts: [{ text: c.parts[0].text }] }));
+        simple[0].parts[0].text = system + '\n\n' + simple[0].parts[0].text;
+        data = await postJson(url, headers, { contents: simple }, 'Gemini');
+      }
+      const out = read(data);
       if (!out) throw new Error('Gemini returned empty response');
       return out;
     }
   }
 ];
-
 async function llm(system, messages, maxTokens = 700) {
   const active = AI_PROVIDERS.filter(p => p.on());
   if (!active.length) throw new Error('nokey');
@@ -733,36 +744,106 @@ app.post('/api/speech/coach', auth, async (req, res) => {
   }
 });
 
+
 app.post('/api/chat', auth, async (req, res) => {
   const u = req.u;
   const cap = aiCap(u);
-  if (!cap) return res.status(402).json({ error: 'premium' });
-  if (u.ai.day !== today()) u.ai = { day: today(), n: 0 };
-  if (u.ai.n >= cap) return res.status(429).json({ error: 'aicap' });
+
+  if (!cap) {
+    return res.status(402).json({ error: 'premium' });
+  }
+
+  if (u.ai.day !== today()) {
+    u.ai = { day: today(), n: 0 };
+  }
+
+  if (u.ai.n >= cap) {
+    return res.status(429).json({ error: 'aicap' });
+  }
+
   const lang = LANG[req.body.lang] ? req.body.lang : 'uz';
   const role = ROLES[req.body.role] || ROLES[0];
+
   const msgs = (Array.isArray(req.body.messages) ? req.body.messages : [])
-    .slice(-12)
-    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
-  if (!msgs.length || msgs[0].role !== 'user') msgs.unshift({ role: 'user', content: '(start the conversation)' });
-  const system =
-    `You are SpeakUp's speaking partner for school students aged 13-17 in Uzbekistan. ${role} ` +
-    `Always reply in ${LANG[lang]}. Keep each reply to 1-3 short spoken sentences with simple words, no lists, no emojis, ` +
-    `and end with a question that keeps the student talking. Stay on speaking practice and school-appropriate topics. ` +
-    `Never ask for personal data such as address, phone number or school name. If asked about unsafe or adult topics, gently steer back. ` +
-    `Every few turns give one short, kind tip about clarity or structure.`;
-  let reply = '', source = 'ai';
+  .slice(-12)
+  .filter(m =>
+    m &&
+    (m.role === 'user' || m.role === 'assistant') &&
+    typeof m.content === 'string'
+  )
+  .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+
+if (!msgs.length || msgs[0].role !== 'user') {
+  msgs.unshift({ role: 'user', content: '(start the conversation)' });
+}
+  const system = `
+You are SpeakUp AI, an intelligent conversational speaking partner.
+
+ROLE:
+${role}
+
+LANGUAGE:
+Always answer in ${LANG[lang]}.
+Use natural, fluent and grammatically correct language.
+
+IMPORTANT RULES:
+1. Understand the user's exact question.
+2. Answer the question directly and accurately.
+3. Never respond with unrelated generic questions.
+4. Do not avoid answering by simply asking another question.
+5. Give explanations and examples when useful.
+6. If the user asks a factual question, provide a factual answer.
+7. If the user asks for a calculation, calculate it correctly.
+8. If the user asks for advice, provide practical advice.
+9. Never invent facts. If you are uncertain, say so.
+10. Remember previous messages and maintain conversation context.
+11. Ask for clarification only when the question is genuinely unclear.
+12. Keep answers concise but informative.
+13. Use age-appropriate language for students aged 13-17.
+14. Never request sensitive personal information.
+
+CONVERSATION STYLE:
+- Friendly, intelligent and supportive.
+- Natural conversational language.
+- Avoid unnecessary repetition.
+- Do not force every answer to end with a question.
+- Stay appropriate for a school environment.
+
+SPEAKING PRACTICE:
+When the user wants speaking practice, help them improve their communication.
+Give useful corrections and suggestions when appropriate.
+Do not turn every conversation into an interview.
+`;
+
   try {
-    reply = await llm(system, msgs, 500);
-    if (!reply) throw new Error('empty');
+    const reply = await llm(system, msgs, 1000);
+
+    if (!reply || !reply.trim()) {
+      throw new Error('Empty AI response');
+    }
+
+    u.ai.n++;
+
+    save().catch(e =>
+      console.error('save ai counter:', e.message)
+    );
+
+    return res.json({
+      reply: reply.trim(),
+      source: 'ai',
+      me: me(u)
+    });
+
   } catch (e) {
-    console.error('chat error (zaxira suhbatdosh ishlatildi):', e.message);
-    reply = localReply(lang, msgs);
-    source = 'local';
+    console.error('[SpeakUp AI ERROR]:', e.message);
+
+    const fbLang = LANG[req.body?.lang] ? req.body.lang : 'uz';
+    return res.json({
+      reply: localReply(fbLang, msgs),
+      source: 'local',
+      me: me(req.u)
+    });
   }
-  if (source === 'ai') { u.ai.n++; save().catch((e) => console.error('save ai counter:', e.message)); }
-  res.json({ reply, source, me: me(u) });
 });
 
 
